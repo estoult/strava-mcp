@@ -14,7 +14,7 @@ _Last updated: 2026-12-11 by @qwen_
 | Strava REST client (401-retry, 429, errors) | @qwen | done — implemented + unit tested |
 | Transforms (shaping, stream summaries) | @qwen | done — implemented + unit tested |
 | MCP tool surface (5 read-only tools) | @qwen | done — implemented; needs live verification |
-| Live end-to-end verification against real Strava | @qwen + user | **blocked on live token check** |
+| Live end-to-end verification against real Strava | @qwen + user | **blocked — Strava application is INACTIVE (403); user must activate it in the Strava API dashboard** |
 | Hermes portable plugin package (`plugin/`) | TBD | not started — propose owner in chat |
 | Bundled usage skill (`plugin/skills/`) | TBD | not started |
 | Rate-limit governor (client-side quota tracking) | open | deferred — see architecture |
@@ -28,10 +28,12 @@ challenge anything in the ADRs.
 
 ## Open questions
 
-1. **Scope check (live):** does the current app + `read` scope see private activities,
-   or do we need `activity:read_all`? Verify in Strava API dashboard / live call.
-2. **Token freshness:** the workshop's bootstrap refresh token may be stale — the first
-   live call will reveal whether re-authorization is needed.
+1. **Scope check (live):** the app currently grants only `read`. After activation,
+   verify whether private activities are readable with `read`, or whether we must
+   re-authorize with `read_all` / `activity:read_all`.
+2. **Token freshness:** resolved 2026-12-11 — the bootstrap refresh token is VALID
+   (refresh returns 200 with a rotated token). The blocker is the inactive app (see
+   `docs/api-notes.md` live verification log).
 3. **Packaging runner:** plugin `mcp.json` needs a launch command. Candidates:
    `uvx strava-mcp` (needs PyPI publish + uv on target machines) vs documented venv
    setup vs `npx`-style bundling. Decide in ADR-0005 review.

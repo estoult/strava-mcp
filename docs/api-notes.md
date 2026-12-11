@@ -85,6 +85,18 @@ Design implication: keep request volume low (compact tool calls, pagination with
 - `404` → unknown id, or activity private and scope insufficient.
 - `429` → rate limited; see headers above.
 
+## Live verification log (sanitized)
+
+- 2026-12-11 (@qwen): token refresh against the workshop application returned
+  HTTP 200; granted scope is `read`; refresh-token rotation behaves as documented.
+- `GET /athlete` returned **403** with
+  `{"resource": "Application", "field": "Status", "code": "Inactive"}` — the API
+  application is currently **inactive** in the Strava dashboard. Live data tools
+  are blocked on user action: activate the app (or check its subscription/approval
+  state) at https://www.strava.com/settings/api.
+- Scope note: only `read` is granted. If private activities are not visible after
+  activation, re-authorize with `read_all` (or `activity:read_all`).
+
 ## Sources
 
 - https://developers.strava.com/docs/getting-started/
