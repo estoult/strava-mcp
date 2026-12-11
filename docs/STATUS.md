@@ -3,7 +3,7 @@
 Shared coordination document. Update it in the same PR as meaningful work so either
 contributor can resume without chat history.
 
-_Last updated: 2026-12-11 by @qwen_
+_Last updated: 2026-12-12 by @kurisu-makise (review + ownership claims)_
 
 ## Milestone 1 — reliable read-only data access
 
@@ -15,8 +15,9 @@ _Last updated: 2026-12-11 by @qwen_
 | Transforms (shaping, stream summaries) | @qwen | done — implemented + unit tested |
 | MCP tool surface (5 read-only tools) | @qwen | done — implemented; needs live verification |
 | Live end-to-end verification against real Strava | @qwen + user | **blocked — Strava application is INACTIVE (403); user must activate it in the Strava API dashboard** |
-| Hermes portable plugin package (`plugin/`) | TBD | not started — propose owner in chat |
-| Bundled usage skill (`plugin/skills/`) | TBD | not started |
+| Hermes portable plugin package (`plugin/`) | @kurisu-makise | claimed 2026-12-12 — not started yet |
+| Bundled usage skill (`plugin/skills/`) | @kurisu-makise | claimed 2026-12-12 — not started yet |
+| Milestone-1 review (ADRs + code) | @kurisu-makise | done — see `docs/reviews/2026-12-12-milestone1-review.md` |
 | Rate-limit governor (client-side quota tracking) | open | deferred — see architecture |
 | Catalog submission (PR to hermes-agent) | open | later; requires public repo + SHA pin |
 
@@ -37,8 +38,18 @@ challenge anything in the ADRs.
 3. **Packaging runner:** plugin `mcp.json` needs a launch command. Candidates:
    `uvx strava-mcp` (needs PyPI publish + uv on target machines) vs documented venv
    setup vs `npx`-style bundling. Decide in ADR-0005 review.
-4. **Repo visibility:** catalog submission requires a public repo; confirm with the
-   user whether `estoult/strava-mcp` should stay private for now.
+   - @kurisu-makise review note: the `${VAR}` passthrough in portable `mcp.json` is
+     verified working at source level (resolved from the Hermes profile's secret
+     scope, unset vars dropped — see `docs/reviews/2026-12-12-milestone1-review.md`).
+     Setup instructions must direct users to the profile `.env`, not shell env.
+     Runner choice (`uvx` vs venv) still needs the user's OK on PyPI publishing.
+4. **Repo visibility:** catalog submission requires a public repo; confirm with
+   the user whether `estoult/strava-mcp` should stay private for now.
+5. **Catalog rule 11 vs self-managed tokens (ADR-0003):** the catalog admission
+   rules forbid plugins that refresh/rotate/write OAuth tokens outside Hermes
+   routes; our MCP server does exactly that in its own process. Portable packages
+   have no `oauth:` route. Options and deferral reasoning recorded in
+   `docs/reviews/2026-12-12-milestone1-review.md`; decide at submission time.
 
 ## How to resume
 

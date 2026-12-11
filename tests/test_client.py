@@ -178,10 +178,37 @@ class RequestTest(ClientTestBase):
         finally:
             await client.aclose()
         info = client.last_rate_limit
+        self.assertIsNotNone(info)
         self.assertEqual(info.limit_short, 200)
         self.assertEqual(info.usage_short, 5)
         self.assertEqual(info.limit_long, 2000)
         self.assertEqual(info.usage_long, 123)
+        self.assertIsNone(info.read_limit_short)
+
+    async def test_read_rate_limit_headers_captured(self):
+        def handler(request: httpx.Request) -> httpx.Response:
+            return httpx.Response(
+                200,
+                json={"id": 1},
+                headers={
+                    "X-RateLimit-Limit": "200,2000",
+                    "X-RateLimit-Usage": "5,123",
+                    "X-ReadRateLimit-Limit": "100,1000",
+                    "X-ReadRateLimit-Usage": "42,777",
+                },
+            )
+
+        client = self.make_client(handler)
+        try:
+            await client.get_athlete()
+        finally:
+            await client.aclose()
+        info = client.last_rate_limit
+        self.assertIsNotNone(info)
+        self.assertEqual(info.read_limit_short, 100)
+        self.assertEqual(info.read_usage_short, 42)
+        self.assertEqual(info.read_limit_long, 1000)
+        self.assertEqual(info.read_usage_long, 777)
 
     async def test_list_activities_params(self):
         seen: dict = {}
