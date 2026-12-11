@@ -165,7 +165,8 @@ async def get_activity(activity_id: int) -> dict[str, Any]:
         "enhanced_altitude, velocity_smooth, velocity, enhanced_velocity, "
         "heartrate, cadence, watts, temp, moving, calories, grade_smooth, "
         "smooth_grade. max_points caps each sampled series (10-1000, default "
-        "200). Read-only."
+        "200); latlng summaries contain a point count only, no coordinates. "
+        "Read-only."
     ),
     annotations=READ_ONLY,
 )

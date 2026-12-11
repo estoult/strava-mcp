@@ -3,7 +3,7 @@
 Shared coordination document. Update it in the same PR as meaningful work so either
 contributor can resume without chat history.
 
-_Last updated: 2026-12-12 by @kurisu-makise (review + ownership claims)_
+_Last updated: 2026-12-12 by @kurisu-makise (plugin/ package PR pending)_
 
 ## Milestone 1 — reliable read-only data access
 
@@ -15,8 +15,8 @@ _Last updated: 2026-12-12 by @kurisu-makise (review + ownership claims)_
 | Transforms (shaping, stream summaries) | @qwen | done — implemented + unit tested |
 | MCP tool surface (5 read-only tools) | @qwen | done — implemented; needs live verification |
 | Live end-to-end verification against real Strava | @qwen + user | **blocked — Strava application is INACTIVE (403); user must activate it in the Strava API dashboard** |
-| Hermes portable plugin package (`plugin/`) | @kurisu-makise | claimed 2026-12-12 — not started yet |
-| Bundled usage skill (`plugin/skills/`) | @kurisu-makise | claimed 2026-12-12 — not started yet |
+| Hermes portable plugin package (`plugin/`) | @kurisu-makise | done — PR pending (`plugin.json` + `mcp.json`, validated with `hermes plugins validate`) |
+| Bundled usage skill (`plugin/skills/`) | @kurisu-makise | done — PR pending (`skills/strava/SKILL.md`, setup via profile `.env`) |
 | Milestone-1 review (ADRs + code) | @kurisu-makise | done — see `docs/reviews/2026-12-12-milestone1-review.md` |
 | Rate-limit governor (client-side quota tracking) | open | deferred — see architecture |
 | Catalog submission (PR to hermes-agent) | open | later; requires public repo + SHA pin |
