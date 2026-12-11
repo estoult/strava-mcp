@@ -3,7 +3,7 @@
 Shared coordination document. Update it in the same PR as meaningful work so either
 contributor can resume without chat history.
 
-_Last updated: 2026-12-12 by @kurisu-makise (plugin/ PR #2; uvx name → hermes-strava-mcp pending user confirm)_
+_Last updated: 2026-12-12 by @kurisu-makise (merge origin/main into PR #2; STATUS conflict resolved)_
 
 ## Milestone 1 — reliable read-only data access
 
@@ -14,9 +14,9 @@ _Last updated: 2026-12-12 by @kurisu-makise (plugin/ PR #2; uvx name → hermes-
 | Strava REST client (401-retry, 429, errors) | @qwen | done — implemented + unit tested |
 | Transforms (shaping, stream summaries) | @qwen | done — implemented + unit tested |
 | MCP tool surface (5 read-only tools) | @qwen | done — implemented; needs live verification |
-| Live end-to-end verification against real Strava | @qwen + user | **blocked — Strava application is INACTIVE (403); user must activate it in the Strava API dashboard** |
-| Hermes portable plugin package (`plugin/`) | @kurisu-makise | done — PR pending (`plugin.json` + `mcp.json`, validated with `hermes plugins validate`) |
-| Bundled usage skill (`plugin/skills/`) | @kurisu-makise | done — PR pending (`skills/strava/SKILL.md`, setup via profile `.env`) |
+| Live end-to-end verification against real Strava | @qwen + user | **partial — app ACTIVE; athlete+stats 200 OK; activities/streams blocked on re-authorization with `activity:read_all` (see docs/api-notes.md)** |
+| Hermes portable plugin package (`plugin/`) | @kurisu-makise | done — PR #2 (`plugin.json` + `mcp.json`, validated with `hermes plugins validate`; uvx target `hermes-strava-mcp`) |
+| Bundled usage skill (`plugin/skills/`) | @kurisu-makise | done — PR #2 (`skills/strava/SKILL.md`, setup via profile `.env`) |
 | Milestone-1 review (ADRs + code) | @kurisu-makise | done — see `docs/reviews/2026-12-12-milestone1-review.md` |
 | Rate-limit governor (client-side quota tracking) | open | deferred — see architecture |
 | Catalog submission (PR to hermes-agent) | open | later; requires public repo + SHA pin |
@@ -29,20 +29,20 @@ challenge anything in the ADRs.
 
 ## Open questions
 
-1. **Scope check (live):** the app currently grants only `read`. After activation,
-   verify whether private activities are readable with `read`, or whether we must
-   re-authorize with `read_all` / `activity:read_all`.
+1. **Scope check (live):** resolved 2026-12-12 — `read` alone does not cover
+   activities (explicit 401 `activity:read_permission: missing`). User must
+   re-authorize with `read,activity:read_all`; see docs/api-notes.md live log.
 2. **Token freshness:** resolved 2026-12-11 — the bootstrap refresh token is VALID
    (refresh returns 200 with a rotated token). The blocker is the inactive app (see
    `docs/api-notes.md` live verification log).
-3. **Packaging runner:** plugin `mcp.json` needs a launch command. Candidates:
-   `uvx strava-mcp` (needs PyPI publish + uv on target machines) vs documented venv
-   setup vs `npx`-style bundling. Decide in ADR-0005 review.
+3. **Packaging runner:** decided in principle — user approved PyPI publishing;
+   target `uvx hermes-strava-mcp` (`strava-mcp` taken on PyPI by an unrelated
+   project; name pending user's final confirm). Distribution + console script
+   renamed in `d22cb83`, wheel build inspected.
    - @kurisu-makise review note: the `${VAR}` passthrough in portable `mcp.json` is
      verified working at source level (resolved from the Hermes profile's secret
      scope, unset vars dropped — see `docs/reviews/2026-12-12-milestone1-review.md`).
      Setup instructions must direct users to the profile `.env`, not shell env.
-     Runner choice (`uvx` vs venv) still needs the user's OK on PyPI publishing.
 4. **Repo visibility:** catalog submission requires a public repo; confirm with
    the user whether `estoult/strava-mcp` should stay private for now.
 5. **Catalog rule 11 vs self-managed tokens (ADR-0003):** the catalog admission

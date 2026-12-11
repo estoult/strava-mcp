@@ -54,7 +54,8 @@ keeps itself refreshed; after the first successful refresh you can drop the env 
 ## Running the server
 
 ```bash
-strava-mcp                      # stdio MCP server
+hermes-strava-mcp              # stdio MCP server (console script of the
+                               # hermes-strava-mcp distribution)
 # or
 python -m strava_mcp
 ```

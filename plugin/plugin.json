@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "strava",
   "version": "0.1.0",
-  "description": "Read-only Strava access for Hermes: athlete profile, training stats, activities, and stream summaries via the standalone strava-mcp server.",
+  "description": "Read-only Strava access for Hermes: athlete profile, training stats, activities, and stream summaries via the standalone hermes-strava-mcp server.",
   "author": {
     "name": "strava-mcp contributors"
   },

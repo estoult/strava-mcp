@@ -27,16 +27,16 @@ credentials.** Project-specific secrets live in the workshop root only, outside 
    production apps; for a single-user read-only tool, a failed refresh (`invalid_grant`)
    is the practical signal that re-authorization is needed.
 
-### Scopes (open question — verify live)
+### Scopes (verified live 2026-12-12)
 
-- `read`: basic read access.
-- `read_all`: includes private data of other athletes.
-- `activity:read` / `activity:read_all` / `profile:read_all` / `profile:write`.
+- `read`: athlete profile + athlete stats — but **NOT** activities. `/activities`
+  returns 401 `activity:read_permission: missing` with this scope alone.
+- `activity:read` / `activity:read_all`: activity endpoints (`read_all` also covers
+  private activities).
+- `profile:read_all`: needed for `/athlete/zones` (not used by the MVP tools).
 
-**TODO (live check):** confirm whether the granted `read` scope is sufficient to read
-the athlete's own *private* activities via this app, or whether `activity:read_all`
-(or `read_all`) is required. The current app's granted scopes should be inspected in
-the Strava API dashboard. Until verified, treat private-activity 404s as a scope issue.
+The workshop app was authorized with `read` only → **re-authorization with
+`read,activity:read_all` is required** before the activities/streams tools work.
 
 ## Rate limits (per application)
 
@@ -96,6 +96,17 @@ Design implication: keep request volume low (compact tool calls, pagination with
   state) at https://www.strava.com/settings/api.
 - Scope note: only `read` is granted. If private activities are not visible after
   activation, re-authorize with `read_all` (or `activity:read_all`).
+- 2026-12-12 (@qwen, post-activation): the app is now **ACTIVE** — `GET /athlete`
+  and `GET /athletes/{id}/stats` return 200. However the `read` scope alone is NOT
+  sufficient for activities: `GET /activities` returns 401 with an explicit
+  missing-permission error, and so does `GET /athlete/zones`:
+  - `{"resource": "AccessToken", "field": "activity:read_permission", "code": "missing"}`
+  - `{"resource": "AccessToken", "field": "profile:read_all_permission", "code": "missing"}`
+  Conclusion: the earlier open question is resolved — `read` does not cover the
+  activities endpoint at all. Re-authorization with `read,activity:read_all` is
+  required (`profile:read_all` would be needed only for zones, which the MVP tools
+  do not expose). Note: scopes are fixed at authorization time; a token refresh
+  keeps the old scopes, so re-consent in the browser is unavoidable.
 
 ## Sources
 
