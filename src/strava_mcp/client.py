@@ -35,6 +35,12 @@ class RateLimitInfo:
     usage_short: int | None = None  # 15-minute usage
     limit_long: int | None = None  # daily limit
     usage_long: int | None = None  # daily usage
+    # Read ("non-upload") endpoints have a tighter budget (100/15 min, 1000/day
+    # by default) — this is the constraint that actually binds a read-only tool.
+    read_limit_short: int | None = None
+    read_usage_short: int | None = None
+    read_limit_long: int | None = None
+    read_usage_long: int | None = None
 
     @classmethod
     def parse(cls, headers: httpx.Headers) -> "RateLimitInfo | None":
@@ -52,13 +58,25 @@ class RateLimitInfo:
 
         limit_short, limit_long = pair("X-RateLimit-Limit")
         usage_short, usage_long = pair("X-RateLimit-Usage")
-        if limit_short is None and usage_short is None:
+        read_limit_short, read_limit_long = pair("X-ReadRateLimit-Limit")
+        read_usage_short, read_usage_long = pair("X-ReadRateLimit-Usage")
+        if all(
+            value is None
+            for value in (
+                limit_short, limit_long, usage_short, usage_long,
+                read_limit_short, read_limit_long, read_usage_short, read_usage_long,
+            )
+        ):
             return None
         return cls(
             limit_short=limit_short,
             usage_short=usage_short,
             limit_long=limit_long,
             usage_long=usage_long,
+            read_limit_short=read_limit_short,
+            read_usage_short=read_usage_short,
+            read_limit_long=read_limit_long,
+            read_usage_long=read_usage_long,
         )
 
 
