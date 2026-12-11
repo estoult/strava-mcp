@@ -1,5 +1,9 @@
 # strava-mcp
 
+> PyPI distribution name: **`hermes-strava-mcp`** (the `strava-mcp` name is taken on
+> PyPI by an unrelated project). The import package remains `strava_mcp`; the GitHub
+> repository stays `estoult/strava-mcp`.
+
 A standalone [Model Context Protocol](https://modelcontextprotocol.io) server that exposes
 Strava athlete data through a small set of **read-only, LLM-friendly tools**.
 
@@ -49,7 +53,7 @@ Initial authorization (one-time, browser): see [`docs/development.md`](docs/deve
 python -m venv .venv
 .venv/bin/pip install -e .
 export STRAVA_CLIENT_ID=... STRAVA_CLIENT_SECRET=*** STRAVA_REFRESH_TOKEN=***
-strava-mcp            # serves MCP over stdio
+hermes-strava-mcp  # serves MCP over stdio
 ```
 
 Run the test suite (no live credentials needed):
