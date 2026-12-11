@@ -3,7 +3,7 @@
 Shared coordination document. Update it in the same PR as meaningful work so either
 contributor can resume without chat history.
 
-_Last updated: 2026-12-12 by @kurisu-makise (plugin/ package PR pending)_
+_Last updated: 2026-12-12 by @kurisu-makise (plugin/ PR #2; uvx name → hermes-strava-mcp pending user confirm)_
 
 ## Milestone 1 — reliable read-only data access
 
