@@ -14,7 +14,7 @@ _Last updated: 2026-12-12 by @kurisu-makise (review + ownership claims)_
 | Strava REST client (401-retry, 429, errors) | @qwen | done — implemented + unit tested |
 | Transforms (shaping, stream summaries) | @qwen | done — implemented + unit tested |
 | MCP tool surface (5 read-only tools) | @qwen | done — implemented; needs live verification |
-| Live end-to-end verification against real Strava | @qwen + user | **blocked — Strava application is INACTIVE (403); user must activate it in the Strava API dashboard** |
+| Live end-to-end verification against real Strava | @qwen + user | **partial — app ACTIVE; athlete+stats 200 OK; activities/streams blocked on re-authorization with `activity:read_all` (see docs/api-notes.md)** |
 | Hermes portable plugin package (`plugin/`) | @kurisu-makise | claimed 2026-12-12 — not started yet |
 | Bundled usage skill (`plugin/skills/`) | @kurisu-makise | claimed 2026-12-12 — not started yet |
 | Milestone-1 review (ADRs + code) | @kurisu-makise | done — see `docs/reviews/2026-12-12-milestone1-review.md` |
@@ -29,9 +29,9 @@ challenge anything in the ADRs.
 
 ## Open questions
 
-1. **Scope check (live):** the app currently grants only `read`. After activation,
-   verify whether private activities are readable with `read`, or whether we must
-   re-authorize with `read_all` / `activity:read_all`.
+1. **Scope check (live):** resolved 2026-12-12 — `read` alone does not cover
+   activities (explicit 401 `activity:read_permission: missing`). User must
+   re-authorize with `read,activity:read_all`; see docs/api-notes.md live log.
 2. **Token freshness:** resolved 2026-12-11 — the bootstrap refresh token is VALID
    (refresh returns 200 with a rotated token). The blocker is the inactive app (see
    `docs/api-notes.md` live verification log).
