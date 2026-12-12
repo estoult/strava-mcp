@@ -119,8 +119,43 @@ class SummarizeStreamsTest(unittest.TestCase):
         self.assertEqual(hr["max"], 140)
         self.assertEqual(hr["original_size"], 5)
         dist = out["streams"]["distance"]
-        self.assertEqual(dist["sum"], 60.0)  # additive stream
-        self.assertNotIn("sum", hr)  # non-additive stream
+        self.assertEqual(dist["total"], 30.0)  # cumulative: final value, not sum
+        self.assertNotIn("total", hr)  # non-cumulative stream
+
+    def test_key_by_type_real_shape_dict_values(self):
+        # Real key_by_type=true response: each stream value is a DICT, not a list.
+        # Regression guard for the points:0 bug (live check against Strava).
+        payload = {
+            "heartrate": {
+                "data": [120, None, 130, None, 140],
+                "series_type": "time",
+                "original_size": 5,
+                "resolution": "high",
+            },
+            "distance": {
+                "data": [10.0, 20.0, 30.0],
+                "series_type": "distance",
+                "original_size": 3,
+                "resolution": "high",
+            },
+            "time": {
+                "data": [0, 100, 250],
+                "series_type": "time",
+                "original_size": 3,
+                "resolution": "high",
+            },
+        }
+        out = summarize_streams(payload)
+        hr = out["streams"]["heartrate"]
+        self.assertEqual(hr["points"], 3)  # nulls excluded, not 0
+        self.assertEqual(hr["min"], 120)
+        self.assertEqual(hr["max"], 140)
+        self.assertEqual(hr["original_size"], 5)
+        dist = out["streams"]["distance"]
+        self.assertEqual(dist["points"], 3)
+        self.assertEqual(dist["total"], 30.0)  # cumulative: final value
+        t = out["streams"]["time"]
+        self.assertEqual(t["total"], 250)  # cumulative seconds since start
 
     def test_plain_list_payload(self):
         payload = [

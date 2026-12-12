@@ -32,8 +32,11 @@ ALLOWED_STREAM_KEYS = {
     "smooth_grade",
 }
 
-#: Streams where summing values is meaningful.
-_ADDITIVE_STREAMS = {"distance", "calories"}
+#: Streams whose values are cumulative (each point is the running total up to
+#: that point). For these the meaningful aggregate is the final value, NOT a
+#: sum — summing a cumulative series double-counts. ``total`` = last value.
+#: ``time`` = seconds since start, ``distance``/``calories`` = running totals.
+_CUMULATIVE_STREAMS = {"time", "distance", "calories"}
 
 _DESCRIPTION_LIMIT = 200
 
@@ -185,8 +188,9 @@ def _summarize_series(values: list, stream_type: str) -> dict:
         "max": _round(max(clean)),
         "mean": _round(sum(clean) / len(clean)),
     }
-    if stream_type in _ADDITIVE_STREAMS:
-        stats["sum"] = _round(sum(clean))
+    if stream_type in _CUMULATIVE_STREAMS:
+        # Cumulative stream: the running total at the end is the real aggregate.
+        stats["total"] = _round(clean[-1])
     return stats
 
 
@@ -202,8 +206,16 @@ def _downsample(values: list, max_points: int) -> list:
 
 
 def _extract_data(entries: Any) -> tuple[list, int | None]:
-    """key_by_type payloads map type -> [{'data': [...], 'original_size': N}]."""
-    if isinstance(entries, list) and entries and isinstance(entries[0], dict):
+    """Extract (data, original_size) from either key_by_type or list payloads.
+
+    - key_by_type=true: each value is a dict ``{"data": [...], "original_size": N, ...}``.
+    - plain list: ``[{"data": [...], "type": ..., "original_size": N}, ...]``.
+    """
+    if isinstance(entries, dict):
+        data = entries.get("data")
+        if isinstance(data, list):
+            return data, entries.get("original_size")
+    elif isinstance(entries, list) and entries and isinstance(entries[0], dict):
         first = entries[0]
         data = first.get("data")
         if isinstance(data, list):
