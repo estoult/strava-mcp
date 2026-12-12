@@ -88,6 +88,29 @@ PYTHONPATH=src python scripts/live_check.py
 This performs a single `GET /athlete` call and prints a sanitized summary plus the
 rate-limit headers. Run it sparingly — every call counts against the app's rate limit.
 
+## Verifying build artifacts (pre-publish)
+
+Before a PyPI release, prove the wheel behaves like the published artifact, not
+like the source tree:
+
+```bash
+python -m build --wheel
+python -m venv /tmp/artifact-check        # fresh venv, no -e install
+/tmp/artifact-check/bin/pip install dist/hermes_strava_mcp-*.whl
+```
+
+Then run a stdio MCP handshake against the installed console script
+(`hermes-strava-mcp`) and list tools.
+
+**Windows pitfall (hit during the 0.1.0 pre-check):** test shells spawned from
+a running Hermes session can carry a `PYTHONPATH` pointing at Hermes's own
+environment venv. pip then considers `mcp`'s dependencies "already satisfied"
+and skips installing them into the test venv, while Python resolves `mcp` from
+the foreign site-packages — producing import failures (e.g. missing
+`pywintypes`) that look like packaging bugs but are test contamination. Always
+scrub `PYTHONPATH`/`PYTHONHOME`/`VIRTUAL_ENV` from the test environment (a
+clean venv installs all 82 transitive deps of `mcp 2.3.0` and imports fine).
+
 ## Repository layout
 
 ```
@@ -95,7 +118,7 @@ src/strava_mcp/     server package (config, auth, client, transforms, server, __
 tests/              unit tests (unittest + httpx mock transport)
 scripts/            manual helpers (live_check.py)
 docs/               architecture, API notes, decisions (ADRs), status
-plugin/             (future) portable Hermes Agent Plugins v1 package
+plugin/             portable Hermes Agent Plugins v1 package (plugin.json, mcp.json, skills/strava)
 ```
 
 ## Git conventions
