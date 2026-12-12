@@ -10,8 +10,9 @@ Strava athlete data through a small set of **read-only, LLM-friendly tools**.
 Designed to be packaged as a portable **Hermes Agent plugin** (Agent Plugins v1 format),
 but it is plain MCP over stdio and works with any MCP-compatible client.
 
-> **Status:** early development. See [`docs/STATUS.md`](docs/STATUS.md) for the current
-> milestone state and [`docs/architecture.md`](docs/architecture.md) for the design.
+> **Status:** milestone 1 complete — published to PyPI as **`hermes-strava-mcp` 0.1.0**
+> and packaged as a portable Hermes plugin. See [`docs/STATUS.md`](docs/STATUS.md) for
+> the milestone state and [`docs/architecture.md`](docs/architecture.md) for the design.
 
 ## Features (MVP)
 
@@ -64,9 +65,23 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## Hermes integration
 
-Planned packaging: a portable Agent Plugins v1 directory (`plugin.json` + `mcp.json` +
-`skills/`) installable with `hermes plugins install estoult/strava-mcp`, forwarding
-credentials via `${VAR}` env passthrough. Details in
+This repository ships a portable **Agent Plugins v1** package in [`plugin/`](plugin/)
+(`plugin.json` + `mcp.json` + `skills/strava/`). Install it from Git:
+
+```bash
+hermes plugins install estoult/strava-mcp/plugin
+```
+
+or in Hermes Desktop: **Capabilities → Plugins → Install from Git**, entering
+`estoult/strava-mcp/plugin` (the *Pin to commit* field takes a full 40-character SHA).
+
+The MCP server itself runs from PyPI via `uvx hermes-strava-mcp`, so no local checkout
+of this repository is needed at runtime. Set `STRAVA_CLIENT_ID` and
+`STRAVA_CLIENT_SECRET` (from your own Strava API application at
+<https://www.strava.com/settings/api>) in the plugin's settings page or your Hermes
+profile `.env`; they are forwarded to the server through `${VAR}` passthrough.
+Optionally provide an existing `STRAVA_REFRESH_TOKEN` to skip the one-time browser
+authorization. Design details in
 [`docs/decisions/0005-packaging.md`](docs/decisions/0005-packaging.md).
 
 ## License
