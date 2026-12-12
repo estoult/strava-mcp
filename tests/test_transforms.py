@@ -138,6 +138,12 @@ class SummarizeStreamsTest(unittest.TestCase):
                 "original_size": 3,
                 "resolution": "high",
             },
+            "time": {
+                "data": [0, 100, 250],
+                "series_type": "time",
+                "original_size": 3,
+                "resolution": "high",
+            },
         }
         out = summarize_streams(payload)
         hr = out["streams"]["heartrate"]
@@ -148,6 +154,8 @@ class SummarizeStreamsTest(unittest.TestCase):
         dist = out["streams"]["distance"]
         self.assertEqual(dist["points"], 3)
         self.assertEqual(dist["total"], 30.0)  # cumulative: final value
+        t = out["streams"]["time"]
+        self.assertEqual(t["total"], 250)  # cumulative seconds since start
 
     def test_plain_list_payload(self):
         payload = [

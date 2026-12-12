@@ -35,7 +35,8 @@ ALLOWED_STREAM_KEYS = {
 #: Streams whose values are cumulative (each point is the running total up to
 #: that point). For these the meaningful aggregate is the final value, NOT a
 #: sum — summing a cumulative series double-counts. ``total`` = last value.
-_CUMULATIVE_STREAMS = {"distance", "calories"}
+#: ``time`` = seconds since start, ``distance``/``calories`` = running totals.
+_CUMULATIVE_STREAMS = {"time", "distance", "calories"}
 
 _DESCRIPTION_LIMIT = 200
 

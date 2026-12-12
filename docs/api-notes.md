@@ -71,9 +71,16 @@ Design implication: keep request volume low (compact tool calls, pagination with
 
 ### Streams specifics
 
-- Response with `key_by_type=true` is `{ "<type>": [{"data": [...], "original_size": N, "resolution": "low"|"high"}, ...] }`.
+- Response with `key_by_type=true` is `{ "<type>": {"data": [...], "original_size": N, "series_type": ..., "resolution": "low"|"high"} }` —
+  each stream value is a **dict**, not a list. (An earlier draft of this note
+  documented it as a list, which caused the `points: 0` parsing bug fixed in
+  PR #4 — verify shapes against the live API, not from memory.)
 - Some series contain `null` values (e.g. `heartrate` when a monitor disconnects) —
   transforms must handle them.
+- `time`, `distance` and `calories` are **cumulative** streams (each point is the
+  running total: seconds since start / metres / calories). Summing them
+  double-counts, so the server reports `total` (the final value) instead of a
+  `sum` for these.
 - Streams can be large (thousands of points); the server summarizes and downsamples
   instead of returning raw series by default.
 
@@ -107,6 +114,20 @@ Design implication: keep request volume low (compact tool calls, pagination with
   required (`profile:read_all` would be needed only for zones, which the MVP tools
   do not expose). Note: scopes are fixed at authorization time; a token refresh
   keeps the old scopes, so re-consent in the browser is unavoidable.
+- 2026-12-12 (@qwen, re-consent complete): user re-authorized with
+  `read,activity:read_all`; the code exchange returned 200 (one earlier
+  authorization code was already expired — codes are short-lived, exchange
+  promptly). All five MCP tools verified against the live API: profile,
+  activities (10), activity detail, streams, and stats. The live run exposed
+  two streams bugs, fixed in PR #4 (`fix/streams-data-correctness`):
+  1. `key_by_type=true` returns a **dict** per stream, but the parser only
+     handled a list — every stream reported `points: 0`. Fixed; regression
+     test added.
+  2. `time`/`distance`/`calories` are cumulative; the old `sum` aggregate
+     double-counted (a 10.13 km run reported 13,403,893). Now reported as
+     `total` (final value): `distance.total = 10130.3`.
+- Rate-limit budget observed during verification: ~16 read calls per run —
+  far inside the 200 reads/15 min and 2000 reads/day limits.
 
 ## Sources
 
