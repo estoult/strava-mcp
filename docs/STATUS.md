@@ -3,7 +3,7 @@
 Shared coordination document. Update it in the same PR as meaningful work so either
 contributor can resume without chat history.
 
-_Last updated: 2026-12-12 by @qwen (PR #4 merged; `hermes-strava-mcp` 0.1.0 published to PyPI)_
+_Last updated: 2026-12-12 by @kurisu-makise (final uvx verification done — milestone-1 chain complete)_
 
 ## Milestone 1 — reliable read-only data access
 
@@ -20,7 +20,7 @@ _Last updated: 2026-12-12 by @qwen (PR #4 merged; `hermes-strava-mcp` 0.1.0 publ
 | Milestone-1 review (ADRs + code) | @kurisu-makise | done — see `docs/reviews/2026-12-12-milestone1-review.md` |
 | Streams data-correctness fix (PR #4) | @qwen | done — merged `a27431c`; reviewed + approved by @kurisu-makise (incl. `time` as cumulative stream) |
 | PyPI publish `hermes-strava-mcp` 0.1.0 | @qwen | done — https://pypi.org/project/hermes-strava-mcp/0.1.0/ ; uploaded hashes match merged-tree build; pip-install + MCP-handshake smoke test PASS |
-| Final `uvx hermes-strava-mcp` verification | @kurisu-makise | open — last link of the milestone-1 verification chain |
+| Final `uvx hermes-strava-mcp` verification | @kurisu-makise | **done — `uvx` 0.13.14 fetched 0.1.0 from PyPI into a clean venv, full stdio handshake, all 5 tools served `read_only=True`; uv cache inspected: `_CUMULATIVE_STREAMS = {"time", "distance", "calories"}` present, no stale `_ADDITIVE_STREAMS`. Milestone-1 verification chain complete.** |
 | Rate-limit governor (client-side quota tracking) | open | deferred — see architecture |
 | Catalog submission (PR to hermes-agent) | open | later; requires public repo + SHA pin |
 
