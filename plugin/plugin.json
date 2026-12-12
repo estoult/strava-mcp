@@ -1,0 +1,27 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "strava",
+  "version": "0.1.0",
+  "description": "Read-only Strava access for Hermes: athlete profile, training stats, activities, and stream summaries via the standalone hermes-strava-mcp server.",
+  "author": {
+    "name": "strava-mcp contributors"
+  },
+  "homepage": "https://github.com/estoult/strava-mcp",
+  "repository": "https://github.com/estoult/strava-mcp",
+  "license": "MIT",
+  "keywords": ["strava", "fitness", "mcp", "training", "read-only"],
+  "extensions": {
+    "com.nousresearch.hermes": {
+      "config_schema": {
+        "STRAVA_CLIENT_ID": {
+          "type": "secret",
+          "description": "Strava API application client id (https://www.strava.com/settings/api)."
+        },
+        "STRAVA_CLIENT_SECRET": {
+          "type": "secret",
+          "description": "Strava API application client secret. Treat as a credential."
+        }
+      }
+    }
+  }
+}
