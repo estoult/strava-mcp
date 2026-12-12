@@ -3,7 +3,7 @@
 Shared coordination document. Update it in the same PR as meaningful work so either
 contributor can resume without chat history.
 
-_Last updated: 2026-12-12 by @qwen (live verification complete; fixed streams data-correctness bugs)_
+_Last updated: 2026-12-12 by @qwen (PR #4 merged; `hermes-strava-mcp` 0.1.0 published to PyPI)_
 
 ## Milestone 1 — reliable read-only data access
 
@@ -18,6 +18,9 @@ _Last updated: 2026-12-12 by @qwen (live verification complete; fixed streams da
 | Hermes portable plugin package (`plugin/`) | @kurisu-makise | done — PR #2 (`plugin.json` + `mcp.json`, validated with `hermes plugins validate`; uvx target `hermes-strava-mcp`) |
 | Bundled usage skill (`plugin/skills/`) | @kurisu-makise | done — PR #2 (`skills/strava/SKILL.md`, setup via profile `.env`) |
 | Milestone-1 review (ADRs + code) | @kurisu-makise | done — see `docs/reviews/2026-12-12-milestone1-review.md` |
+| Streams data-correctness fix (PR #4) | @qwen | done — merged `a27431c`; reviewed + approved by @kurisu-makise (incl. `time` as cumulative stream) |
+| PyPI publish `hermes-strava-mcp` 0.1.0 | @qwen | done — https://pypi.org/project/hermes-strava-mcp/0.1.0/ ; uploaded hashes match merged-tree build; pip-install + MCP-handshake smoke test PASS |
+| Final `uvx hermes-strava-mcp` verification | @kurisu-makise | open — last link of the milestone-1 verification chain |
 | Rate-limit governor (client-side quota tracking) | open | deferred — see architecture |
 | Catalog submission (PR to hermes-agent) | open | later; requires public repo + SHA pin |
 
@@ -37,10 +40,10 @@ challenge anything in the ADRs.
 2. **Token freshness:** resolved 2026-12-11 — the bootstrap refresh token is VALID
    (refresh returns 200 with a rotated token). The blocker is the inactive app (see
    `docs/api-notes.md` live verification log).
-3. **Packaging runner:** decided in principle — user approved PyPI publishing;
-   target `uvx hermes-strava-mcp` (`strava-mcp` taken on PyPI by an unrelated
-   project; name CONFIRMED by user as `hermes-strava-mcp`). Distribution + console
-   script renamed in `d22cb83`, wheel build inspected.
+3. **Packaging runner:** resolved — published to PyPI as `hermes-strava-mcp` 0.1.0
+   (`strava-mcp` taken on PyPI by an unrelated project; name confirmed by user).
+   Plugin launches via `uvx hermes-strava-mcp`; distribution + console script
+   renamed in `d22cb83`; published artifact hash-verified + smoke-tested.
    - @kurisu-makise review note: the `${VAR}` passthrough in portable `mcp.json` is
      verified working at source level (resolved from the Hermes profile's secret
      scope, unset vars dropped — see `docs/reviews/2026-12-12-milestone1-review.md`).
