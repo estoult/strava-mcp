@@ -105,7 +105,9 @@ and ADR-0004.
 
 ## Known limitations (v1)
 
-- Single athlete per server instance (the configured app user).
+- Single athlete per server instance (the configured app user). Cross-athlete access
+  (other profiles, friends lists, name→id lookup) is unavailable in the Strava API —
+  investigated 2026-12-13, see ADR-0006.
 - Read-only: no uploads, no edits, no webhooks.
 - No client-side rate-limit governor yet; relies on Strava's headers + 429s.
 - Token cache file protection relies on OS file permissions only.

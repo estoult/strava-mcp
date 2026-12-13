@@ -27,6 +27,11 @@ but it is plain MCP over stdio and works with any MCP-compatible client.
 All tools are read-only. Write capabilities (uploads, coaching plans) are out of scope
 for the first milestone.
 
+Cross-athlete data — other athletes' profiles, friends lists, name→id lookup — is
+**not available**: the Strava API exposes nothing beyond the authenticated athlete
+(verified live 2026-12-13; decision and evidence in
+[`docs/decisions/0006-cross-athlete-lookup.md`](docs/decisions/0006-cross-athlete-lookup.md)).
+
 ## Security model
 
 - **No credentials in the repository.** Configuration comes from environment variables.

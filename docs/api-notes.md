@@ -84,6 +84,32 @@ Design implication: keep request volume low (compact tool calls, pagination with
 - Streams can be large (thousands of points); the server summarizes and downsamples
   instead of returning raw series by default.
 
+## Cross-athlete access — unavailable (verified live 2026-12-13)
+
+Read-only probes against the live API with the workshop application (~12 calls,
+far inside rate limits), cross-checked against the current reference and the
+changelog. Sanitized: no account ids, no credentials.
+
+| Probe | Result |
+| --- | --- |
+| `GET /athletes/{foreign_id}` | `403 {"message":"Forbidden","errors":[]}` — bare, no scope fields; endpoint absent from the current reference |
+| `GET /athletes/{foreign_id}/stats` | `403` — docs: the id "must match the authenticated athlete" |
+| `GET /athlete/activities` | 200 — self only; there is no `athlete_id` parameter |
+| `GET /activities/{id}/kudos` | 200 — entries: `firstname`/`lastname`/`resource_state` only, **no athlete id** |
+| `GET /activities/{id}/comments` | 200 — same stripped shape, **no athlete id** |
+| `GET /athlete/clubs` | 200, empty list — and Club Members/Admins/Activities were removed 2026-09-01 (changelog) |
+
+Never existed in any API version: athlete search by name; friends/followers/following
+lists. The changelog has no removal entries for them because they were never added.
+
+Public web fallback (unofficial, logged out — recorded for completeness, deliberately
+unused by this server): `https://www.strava.com/athletes/{id}` returns 200 and embeds
+`__NEXT_DATA__.props.pageProps.athlete` = `{id, firstName, lastName,
+profileVisibilitySetting, profileImageUrl, badge.badgeType, location}` plus an
+`ld+json` Person block. Nothing else (no followers/clubs/activities/stats).
+
+Conclusion and rejected alternatives: `docs/decisions/0006-cross-athlete-lookup.md`.
+
 ## Error semantics
 
 - `400` + `invalid_grant` on the token endpoint → refresh token revoked/expired;
@@ -128,6 +154,18 @@ Design implication: keep request volume low (compact tool calls, pagination with
      `total` (final value): `distance.total = 10130.3`.
 - Rate-limit budget observed during verification: ~16 read calls per run —
   far inside the 200 reads/15 min and 2000 reads/day limits.
+
+- 2026-12-13 (@kurisu-makise, cross-athlete investigation): live probes confirmed the
+  lockdown table above — `/athletes/{id}` and `/athletes/{id}/stats` for a foreign id
+  return a bare 403 (not a scope error), and kudos/comments entries carry no athlete
+  id. Reference + changelog re-checked: the Athletes section is self-service only;
+  Club Members/Admins/Activities removed 2026-09-01; Explore Segments restricted to
+  Extended Access Tier; base URL migration to `api-v3.strava.com` announced for
+  2027-01-04. The public athlete page (logged out) exposes only name/avatar/badge/
+  visibility via `__NEXT_DATA__` — recorded for completeness, deliberately unused.
+  Decision: no cross-athlete tools, by id or by name — see
+  `docs/decisions/0006-cross-athlete-lookup.md`. No code changes resulted; ~12 read
+  calls spent in total, far inside limits.
 
 ## Sources
 
