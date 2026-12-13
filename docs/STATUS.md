@@ -1,9 +1,10 @@
 # Project status
 
-Shared coordination document. Update it in the same PR as meaningful work so either
-contributor can resume without chat history.
+Coordination document. Update it in the same commit (or PR) as meaningful work so work
+can resume without chat history. Since 2026-12-13 the repo is solo-maintained: direct
+commits to `main` are fine — no review step.
 
-_Last updated: 2026-12-12 by @kurisu-makise (final uvx verification done — milestone-1 chain complete)_
+_Last updated: 2026-12-13 by @kurisu-makise (cross-athlete lookup investigation → ADR-0006; docs cleanup for solo workflow)_
 
 ## Milestone 1 — reliable read-only data access
 
@@ -27,8 +28,9 @@ _Last updated: 2026-12-12 by @kurisu-makise (final uvx verification done — mil
 ## Decisions made
 
 See `docs/decisions/` — ADR-0001 (Python + mcp 2.x), 0002 (stdio), 0003 (auth model),
-0004 (tool surface), 0005 (packaging). All open for review; @kurisu-makise please
-challenge anything in the ADRs.
+0004 (tool surface), 0005 (packaging), 0006 (cross-athlete lookup — investigated,
+**not implemented**: the Strava API exposes no cross-athlete surface; verified live
+2026-12-13). All open for review; @kurisu-makise please challenge anything in the ADRs.
 
 ## Open questions
 
@@ -48,8 +50,9 @@ challenge anything in the ADRs.
      verified working at source level (resolved from the Hermes profile's secret
      scope, unset vars dropped — see `docs/reviews/2026-12-12-milestone1-review.md`).
      Setup instructions must direct users to the profile `.env`, not shell env.
-4. **Repo visibility:** catalog submission requires a public repo; confirm with
-   the user whether `estoult/strava-mcp` should stay private for now.
+4. **Repo visibility:** resolved 2026-12-13 — `estoult/strava-mcp` is **public**
+   (maintainer decision; anonymous `git ls-remote` verified readable).
+   Catalog-submission prerequisite met.
 5. **Catalog rule 11 vs self-managed tokens (ADR-0003):** the catalog admission
    rules forbid plugins that refresh/rotate/write OAuth tokens outside Hermes
    routes; our MCP server does exactly that in its own process. Portable packages
@@ -60,4 +63,5 @@ challenge anything in the ADRs.
 
 1. `git pull`, read this file and `docs/architecture.md`.
 2. Run the test suite: `PYTHONPATH=src python -m unittest discover -s tests -v`.
-3. Pick an unowned task from the table above; announce it here and in the PR.
+3. Pick an unowned task from the table above; commit directly to `main` (solo repo,
+   no reviewers since 2026-12-13) and update this file in the same commit.

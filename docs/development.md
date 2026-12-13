@@ -123,7 +123,10 @@ plugin/             portable Hermes Agent Plugins v1 package (plugin.json, mcp.j
 
 ## Git conventions
 
-- Feature branches + small PRs; review before merge.
-- Commit author identity: each contributor sets their own name
-  (`git config user.name "<handle>"` locally, never repo-wide impersonation).
+- Solo-maintained since 2026-12-13: small, focused commits go **directly to `main`**;
+  no review step. (Historical work used feature branches + PRs — that flow is no
+  longer required.)
+- Commit author identity: set your own name locally
+  (`git config user.name "<handle>"`, never repo-wide impersonation).
+- Conventional-commit style: `docs(...)`, `fix(...)`, `feat(...)`, ...
 - Never commit tokens, `.env`, token caches, or the workshop's `StravaAPI.txt`.
