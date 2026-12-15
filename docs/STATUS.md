@@ -41,6 +41,7 @@ credentials, public credentialed request API); re-pin the entry.
 | `hermes plugins validate` | @kurisu-makise | done — all checks pass incl. `oauth — clients valid` + isolated `register()` probe |
 | Docs: ADR-0007 + supersede notes, README/development/STATUS/architecture | @kurisu-makise | done (this commit) |
 | Re-pin catalog entry (new SHA, 0.2.0, no subdir, oauth disclosures) | @kurisu-makise | done — fork branch `catalog-add-strava` re-pinned to this commit's SHA |
+| Install-before-sign-in ordering (smoke-test discovery 2026-12-15) | @kurisu-makise | done — `hermes auth add strava:strava` resolves OAuth clients from *installed* plugins; SKILL/README/development docs corrected |
 | Live sign-in + tool smoke test on real Strava | user | **open — `hermes auth add strava:strava` needs the user's terminal (browser consent); then one `strava_get_athlete_profile` call** |
 
 ## Decisions made
@@ -73,8 +74,9 @@ truth**).
    (2027-01-04). If `www.strava.com/api/v3` stops serving, add `api-v3.strava.com`
    to the `oauth:` entry's `hosts` and switch `STRAVA_API_BASE` in
    `strava_client.py`.
-7. **PyPI deprecation (follow-up):** mark `hermes-strava-mcp` 0.1.0 as superseded
-   on PyPI (web UI) so nobody installs the stale stdio server.
+7. **PyPI deprecation:** dropped by maintainer decision (2026-12-15) —
+   `hermes-strava-mcp` 0.1.0 stays on PyPI as a historical artifact; no
+   deprecation planned.
 
 ## How to resume
 

@@ -55,7 +55,10 @@ hermes plugins install estoult/strava-mcp
    STRAVA_CLIENT_SECRET=*** client secret>
    ```
 
-3. Sign in once from a terminal (not from an agent session or cron):
+3. Sign in once from a terminal (not from an agent session or cron). The
+   plugin must be installed first — `hermes auth add strava:strava` resolves
+   the OAuth client from the installed plugin (otherwise: "Unknown
+   provider"):
 
    ```bash
    hermes auth add strava:strava

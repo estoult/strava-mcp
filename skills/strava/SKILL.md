@@ -34,6 +34,10 @@ time — wait, do not retry in a loop.
 
 ## Error recovery
 
+- **"Unknown provider 'strava:strava'" from `hermes auth add`:** the plugin
+  is not installed — the command resolves OAuth clients from *installed*
+  plugins. Install/enable it first (`hermes plugins install estoult/strava-mcp`),
+  then sign in.
 - **Error mentions `hermes auth add strava:strava`** (missing, revoked or
   changed sign-in): this Hermes profile has no usable Strava sign-in. Ask the
   user to run that command in their own terminal — do not retry in a loop.
@@ -60,7 +64,12 @@ time — wait, do not retry in a loop.
    STRAVA_CLIENT_SECRET=*** client secret>
    ```
 
-3. Sign in once from a terminal (not from an agent session or cron):
+3. Install/enable the plugin (catalog: `strava`, or Git:
+   `hermes plugins install estoult/strava-mcp --ref <sha>`), then restart
+   Hermes. **Install first:** `hermes auth add strava:strava` resolves the
+   OAuth client from the *installed* plugin — before install it fails with
+   "Unknown provider".
+4. Sign in once from a terminal (not from an agent session or cron):
 
    ```
    hermes auth add strava:strava
@@ -70,8 +79,6 @@ time — wait, do not retry in a loop.
    stores the grant in the profile's `auth.json` and refreshes/rotates it
    automatically from then on — Strava rotates its refresh token on every use,
    and Hermes persists the newest one.
-4. Install/enable the plugin (catalog: `strava`, or Git:
-   `hermes plugins install estoult/strava-mcp`) and restart Hermes.
 
 ## Scope notes
 

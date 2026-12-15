@@ -42,6 +42,9 @@ and `__init__.py` there. Never nest the package under `src/` again.
 2. Hermes profile `.env` (secret scope): `STRAVA_CLIENT_ID`,
    `STRAVA_CLIENT_SECRET`.
 3. `hermes auth add strava:strava` — from a terminal, not an agent session.
+   Only works **after the plugin is installed** (next section): the command
+   resolves OAuth clients from installed plugins; before install it fails
+   with "Unknown provider 'strava:strava'".
 
 Hermes stores the grant in the profile's `auth.json` and owns refresh/rotation
 (Strava rotates the refresh token on every use; Hermes persists the newest).
