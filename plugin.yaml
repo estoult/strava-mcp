@@ -1,0 +1,44 @@
+# Native Hermes plugin manifest — this repository IS the plugin (flat root
+# layout: plugin.yaml + __init__.py register(ctx) + tool modules).
+#
+# OAuth is Hermes-managed (catalog rule 11): the `oauth:` entry below is signed
+# in with `hermes auth add strava:strava`; Hermes stores the grant in the
+# active profile's auth.json, refreshes it before expiry and rotates Strava's
+# single-use refresh token. Plugin code never holds a token — every API call
+# goes through credentialed_provider_request. See docs/decisions/0007.
+manifest_version: 1
+name: strava
+label: Strava
+kind: standalone
+version: 0.2.0
+author: estoult
+license: MIT
+description: >-
+  Read-only Strava access as native Hermes tools: athlete profile, training
+  stats, activities and per-stream summaries. Every request goes to strava.com
+  through Hermes-managed OAuth (hermes auth add strava:strava); the plugin
+  never holds, refreshes or stores a token, and never writes to Strava.
+requires_hermes: ">=0.22.3"  # the oauth: route and credentialed_provider_request ship together in v0.22.3.
+oauth:
+  - id: strava
+    authorize_url: https://www.strava.com/oauth/authorize
+    token_url: https://www.strava.com/oauth/token
+    scopes:
+      - read                # athlete profile + stats
+      - activity:read_all   # activities incl. private ones (`read` alone 401s on /activities — verified live)
+    client_id_env: STRAVA_CLIENT_ID
+    client_secret_env: STRAVA_CLIENT_SECRET
+    redirect_host: localhost  # Strava apps register `localhost` as the Authorization Callback Domain; the listener binds 127.0.0.1 either way.
+    hosts:
+      - www.strava.com
+optional_env:
+  - STRAVA_CLIENT_ID
+  - STRAVA_CLIENT_SECRET
+provides_tools:
+  - strava_get_athlete_profile
+  - strava_get_athlete_stats
+  - strava_list_activities
+  - strava_get_activity
+  - strava_get_activity_streams
+provides_hooks: []
+requires_env: []

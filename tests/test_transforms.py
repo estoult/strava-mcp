@@ -1,12 +1,14 @@
 import unittest
 
-from strava_mcp.transforms import (
-    format_duration,
-    shape_activity,
-    shape_athlete,
-    shape_stats,
-    summarize_streams,
-)
+from plugin_env import load_plugin
+
+_transforms = load_plugin().transforms
+
+format_duration = _transforms.format_duration
+shape_activity = _transforms.shape_activity
+shape_athlete = _transforms.shape_athlete
+shape_stats = _transforms.shape_stats
+summarize_streams = _transforms.summarize_streams
 
 
 class FormatDurationTest(unittest.TestCase):
