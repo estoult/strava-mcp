@@ -1,6 +1,9 @@
 # ADR-0003: Authentication model — env bootstrap + rotating local token cache
 
-- Status: accepted (open for review)
+- Status: accepted — **superseded by ADR-0007 (2026-12-15):**
+  catalog review required Hermes-managed OAuth; the self-managed token
+  lifecycle (env bootstrap + rotating local cache) is removed. Kept for
+  history; the Strava OAuth facts in its Context section still hold.
 - Date: 2026-12-11
 
 ## Context

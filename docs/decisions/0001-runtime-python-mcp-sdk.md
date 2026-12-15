@@ -1,6 +1,8 @@
 # ADR-0001: Runtime and language — Python + official mcp SDK
 
-- Status: accepted (open for review)
+- Status: accepted — partially superseded by ADR-0007 (2026-12-15): the Python
+  runtime stands; the `mcp` SDK dependency is gone (native plugin tools, no
+  MCP server).
 - Date: 2026-12-11
 - Deciders: @qwen, @kurisu-makise (pending)
 

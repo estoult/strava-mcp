@@ -2,112 +2,122 @@
 
 ## Goal
 
-A standalone MCP server that gives LLM agents reliable, compact, read-only access to one
-athlete's Strava data, packaged as a portable Hermes Agent plugin. The server has no
-Hermes-specific code: it is ordinary MCP over stdio.
+A **native Hermes Agent plugin** that gives LLM agents reliable, compact,
+read-only access to one athlete's Strava data. Hermes owns the Strava OAuth
+lifecycle end to end; the plugin contains no token-handling code at all.
 
 ## Layers
 
 ```
-┌────────────────────────────────────────────────────────────┐
-│ Hermes Agent (plugin: mcp.json → stdio server + skill)     │
-└───────────────────────────┬────────────────────────────────┘
-                            │ MCP (stdio, JSON-RPC)
-┌───────────────────────────▼────────────────────────────────┐
-│ strava_mcp/server.py   — MCP tool surface (thin)           │
-│   tools: get_athlete_profile, get_athlete_stats,           │
-│          list_activities, get_activity,                    │
-│          get_activity_streams                              │
-├────────────────────────────────────────────────────────────┤
-│ strava_mcp/transforms.py — pure shaping/aggregation        │
-│   (Strava payloads → compact, LLM-friendly dicts)          │
-├────────────────────────────────────────────────────────────┤
-│ strava_mcp/client.py  — Strava REST client                 │
-│   auth header injection, 401 refresh-and-retry,            │
-│   429 detection, rate-limit header parsing, errors         │
-├────────────────────────────────────────────────────────────┤
-│ strava_mcp/auth.py    — OAuth token lifecycle              │
-│   refresh flow, 6 h access tokens, refresh-token rotation  │
-│   persistence, local encrypted-at-rest-by-OS cache file    │
-├────────────────────────────────────────────────────────────┤
-│ strava_mcp/config.py  — environment configuration          │
-└────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│ Hermes Agent (plugin host)                                    │
+│  plugin.yaml → oauth entry `strava` + register(ctx) tools     │
+│  hermes auth add strava:strava → profile auth.json grant      │
+│  (Hermes refreshes + rotates; bearer attached by core only)   │
+└───────────────────────────┬──────────────────────────────────┘
+                            │ credentialed_provider_request("strava", "GET", url)
+┌───────────────────────────▼──────────────────────────────────┐
+│ strava_client.py  — Strava REST over the credentialed API    │
+│   URL building, 429 detection, rate-limit header parsing,    │
+│   status → error mapping (never sees a token)                │
+├──────────────────────────────────────────────────────────────┤
+│ transforms.py — pure shaping/aggregation                     │
+│   (Strava payloads → compact, LLM-friendly dicts)            │
+├──────────────────────────────────────────────────────────────┤
+│ tools.py — the five strava_* tools (ctx.register_tool)       │
+│   arg validation, pagination, error-JSON contract            │
+└──────────────────────────────────────────────────────────────┘
 ```
 
-Dependency rule: `server → transforms → (nothing)`, `server → client → auth → config`.
-`transforms` is pure and dependency-free so it is trivially unit-testable.
+Dependency rule: `tools → transforms` and `tools → strava_client → (Hermes
+credentialed API, lazily imported)`. `transforms` is pure and dependency-free
+so it is trivially unit-testable; `strava_client` imports `hermes_cli` only
+inside `request()` so the module loads (and tests run) offline.
 
 ## Component decisions
 
-### Runtime: Python + official `mcp` SDK (2.x)
+### Native plugin, not an MCP server
 
-Python was chosen because the Hermes ecosystem is Python, the `mcp` SDK is maintained
-by the MCP project, and both contributors are comfortable with it. The installed SDK is
-**2.x**, where `FastMCP` was renamed to `MCPServer` (`mcp.server.mcpserver`); the code
-targets that API. Pin `mcp>=2.0,<3` in `pyproject.toml`.
+The catalog review (PR #168729) required Hermes-managed OAuth with profile-
+scoped credentials and the public credentialed request API. Both exist only
+for **native** plugins (`plugin.yaml` + `oauth:` +
+`credentialed_provider_request`, in-process, caller-attributed to the plugin
+directory); portable Agent Plugins v1 packages structurally cannot use them.
+The repo is therefore a flat-root native plugin (ADR-0007). The old
+stdio/MCP packaging (PyPI `hermes-strava-mcp`, `uvx`) is superseded.
 
-Alternative considered: TypeScript/Node with `@modelcontextprotocol/sdk` (nice for
-`npx`-based distribution). Rejected for v1 to keep one runtime; revisit only if
-distribution friction becomes real. See ADR-0001.
+### Authentication: Hermes-managed OAuth
 
-### Transport: stdio only (v1)
+`plugin.yaml` declares the OAuth entry:
 
-Hermes portable packages and `mcp_servers` both support stdio; it requires no network
-exposure, no auth layer of its own, and matches how Hermes launches MCP servers.
-Streamable-HTTP can be added later without changing the tool layer. See ADR-0002.
+```yaml
+oauth:
+  - id: strava
+    authorize_url: https://www.strava.com/oauth/authorize
+    token_url: https://www.strava.com/oauth/token
+    scopes: [read, activity:read_all]
+    client_id_env: STRAVA_CLIENT_ID
+    client_secret_env: STRAVA_CLIENT_SECRET
+    redirect_host: localhost
+    hosts: [www.strava.com]
+```
 
-### Authentication: refresh-token flow with local rotation cache
+`hermes auth add strava:strava` runs the browser PKCE flow; the grant is
+stored in the **active profile's `auth.json`** (`plugin_oauth` section —
+profile-scoped, not a shared store). Hermes refreshes before expiry
+(2-minute margin), persists Strava's rotated refresh token under the
+auth-store lock, and retires dead grants automatically. Plugin code never
+sees, stores or refreshes a token; the bearer is attached by Hermes core only
+for the declared host (`www.strava.com`, HTTPS:443). See ADR-0007 and
+`docs/api-notes.md` for the Strava-side facts (6 h access tokens, rotating
+refresh tokens, `invalid_grant` → re-consent).
 
-Strava access tokens live 6 hours; refresh tokens rotate on every token request (the
-old one is invalidated immediately). The server therefore:
-
-1. Bootstraps from `STRAVA_REFRESH_TOKEN` (env) on first run.
-2. Caches `{access_token, expires_at, refresh_token}` in a local state file.
-3. On refresh, persists the **new** refresh token from the response.
-4. Retreats a 401 from any API call as "token died mid-flight" → force refresh → retry once.
-5. Maps `invalid_grant` to a clear, actionable error ("re-authorize the app").
-
-State file location: `%LOCALAPPDATA%\strava-mcp\tokens.json` (Windows) or
-`~/.config/strava-mcp/tokens.json` (POSIX), overridable via `STRAVA_MCP_STATE_DIR`.
-Written with `0600` where the platform supports it. The file is git-ignored and must
-never be committed. See ADR-0003 and `docs/api-notes.md`.
+`redirect_host: localhost` matches the app's Authorization Callback Domain
+(`localhost`) that Strava apps register for personal use; the listener binds
+127.0.0.1 either way.
 
 ### Error handling matrix
 
 | Situation | Behavior |
 | --- | --- |
-| Missing/invalid env config | `ConfigError` at first tool call with actionable message |
-| No refresh token anywhere | Clear error telling the user how to bootstrap |
-| `400 invalid_grant` on refresh | Error: token revoked/expired → re-run OAuth authorization |
-| `401` on API call | Force token refresh, retry once, then surface error |
-| `429` | `RateLimitedError` incl. remaining quota from headers and next 15-min window boundary |
+| No signed-in grant / revoked / entry changed | `ProviderNotSignedIn` → `StravaAuthRequired` naming `hermes auth add strava:strava` |
+| `AuthError` code (missing client env, invalid client, invalid scope, refresh failed) | `StravaAuthRequired` with a per-code actionable message |
+| `PermissionError` from the credentialed API (host allowlist) | `StravaAPIError(0)` — configuration or plugin bug, never retried |
+| `429` | `RateLimitedError` incl. next 15-min window boundary (headers parsed for diagnostics) |
+| `401` | `StravaAuthRequired` (grant died mid-flight; Hermes owns refresh — no silent retry) |
 | `404` | `StravaAPIError` (usually wrong activity id or private activity) |
-| Other `>=400` | `StravaAPIError` with status + Sanitized message |
-| Network failure | httpx exception wrapped with context; no silent retries beyond the auth retry |
+| Other `>=400` | `StravaAPIError` with status + sanitized message |
+| Network failure | Propagates to the tool handler's isolation wrapper → `{"error": ...}` JSON |
+| Any unexpected exception / `SystemExit` in a handler | Isolated: logged type name + `{"error": ...}`; `KeyboardInterrupt` stays an interrupt |
 
-Rate-limit headers (`X-RateLimit-*`, `X-ReadRateLimit-*`) are parsed on every response
-for diagnostics; a client-side quota governor is deferred (see STATUS).
+Handlers never raise into the agent turn: every failure returns
+`{"error": <actionable message>}` JSON, no tracebacks.
 
 ### Tool output philosophy
 
-Raw Strava payloads are verbose and noisy. Tools return shaped dicts: units converted
-(km, km/h), durations both raw and human-readable, nulls dropped, streams summarized
-(stats + downsampled series) instead of thousands of raw points. See `transforms.py`
-and ADR-0004.
+Raw Strava payloads are verbose and noisy. Tools return shaped dicts: units
+converted (km, km/h), durations both raw and human-readable, nulls dropped,
+streams summarized (stats + downsampled series) instead of thousands of raw
+points. See `transforms.py` and ADR-0004.
 
 ## Testing strategy
 
-- All unit tests use `httpx.MockTransport` — **no live credentials, no network**.
-- Coverage targets: config parsing, token refresh + rotation persistence, 401-retry,
-  429 handling, transform purity (unit conversion, downsampling, missing fields).
-- Live smoke checks are manual and gated (documented in `docs/development.md`),
-  never part of the automated suite.
+- All unit tests are **offline**: `tests/plugin_env.py` stubs
+  `hermes_cli.plugin_provider_requests` / `hermes_cli.auth_constants` and
+  loads the repo-root package exactly like the Hermes loader does.
+- Coverage targets: URL building + status mapping (client), arg validation,
+  pagination, shaping, error-JSON contract, tool/skill registration,
+  manifest invariants (PyYAML optional).
+- **No live Strava calls in the automated suite** (repo rule). Live checks
+  are manual and opt-in via real Hermes sessions.
 
-## Known limitations (v1)
+## Known limitations
 
-- Single athlete per server instance (the configured app user). Cross-athlete access
-  (other profiles, friends lists, name→id lookup) is unavailable in the Strava API —
+- Single athlete per Hermes profile sign-in. Cross-athlete access (other
+  profiles, friends lists, name→id lookup) is unavailable in the Strava API —
   investigated 2026-12-13, see ADR-0006.
 - Read-only: no uploads, no edits, no webhooks.
 - No client-side rate-limit governor yet; relies on Strava's headers + 429s.
-- Token cache file protection relies on OS file permissions only.
+- `www.strava.com` only: if Strava's announced `api-v3.strava.com` migration
+  (2027-01-04) breaks the current base URL, switch `STRAVA_API_BASE` and add
+  the new host to the `oauth:` entry (STATUS open question 6).

@@ -1,6 +1,7 @@
 # ADR-0002: MCP transport — stdio only for v1
 
-- Status: accepted (open for review)
+- Status: accepted — superseded by ADR-0007 (2026-12-15): no MCP server, no
+  stdio transport; the tools are in-process native Hermes tools.
 - Date: 2026-12-11
 
 ## Context

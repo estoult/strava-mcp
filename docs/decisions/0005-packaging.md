@@ -1,6 +1,9 @@
 # ADR-0005: Packaging — portable Agent Plugins v1 package (final form TBD on runner)
 
-- Status: proposal (needs review + user input on distribution runner)
+- Status: superseded by ADR-0007 (2026-12-15): catalog review required
+  Hermes-managed OAuth, which portable packages cannot use — the repo is now
+  a native plugin (flat root). The PyPI distribution `hermes-strava-mcp` is
+  frozen at 0.1.0.
 - Date: 2026-12-11
 
 ## Context
